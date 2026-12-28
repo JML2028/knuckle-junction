@@ -25,7 +25,8 @@ An original pixel-art arcade fighting game that runs in your browser. Six fighte
 - Hold down and tap special for a second special move.
 - Up close, hold left or right and tap heavy punch to throw.
 - Enter pauses. M turns the sound off.
-- On a phone, buttons appear on the screen.
+- On a phone, use the thumb pad and the four buttons, upright or sideways. Slide to a corner of the pad to jump diagonally.
+- On an iPhone, choose Share > Add to Home Screen to play without the browser bars.
 
 ## Play offline
 

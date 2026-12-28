@@ -1,24 +1,36 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Knuckle Junction</title>
-<meta name="claude:search" content="Knuckle Junction is an original one-on-one arcade fighting game played in the browser. Pick one of six pixel-art fighters and battle the computer through an arcade ladder, or a friend on the same keyboard or a gamepad, using the arrow keys and A, S, D, F, or on-screen buttons on a phone. Chunky 16-bit look with scrolling stages, chiptune music and special moves; a retro 2D versus fighter.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="Knuckle Junction is an original one-on-one arcade fighting game played in the browser. Pick one of six pixel-art fighters and battle the computer through an arcade ladder, or a friend on the same keyboard or a gamepad, using the arrow keys and A, S, D, F, or a thumb pad and buttons on a phone held upright or sideways. Chunky 16-bit look with scrolling stages, chiptune music and special moves; a retro 2D versus fighter.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Knuckle Junction"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#120c1c">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#120c1c;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overscroll-behavior:none;background:#120c1c;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 16px/1 system-ui,sans-serif;color:#fff}
 #wrap{position:relative;line-height:0;box-shadow:0 0 0 4px #2b1d3f,0 0 60px #000}
 #c{display:block;image-rendering:pixelated;outline:none}
 #wrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#00000024 2px 3px)}
-#pad{display:none;width:100%;max-width:640px;padding:12px;justify-content:space-between;align-items:center}
-#pad.on{display:flex}
-#pad div{display:grid;gap:6px}
-#dp{grid-template-columns:repeat(3,52px)}#bt{grid-template-columns:repeat(2,64px)}
-#pad button{height:52px;border:0;border-radius:12px;background:#3a2856;color:#fff;font:700 17px system-ui;touch-action:none}
-#bt button{height:60px;border-radius:30px;font-size:14px}
-#pad button.p{filter:brightness(1.6)}
-#net{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#120c1cd8;padding:16px;font:500 16px/1.45 system-ui,sans-serif;z-index:5;touch-action:auto}
-#net[hidden]{display:none}#net form{width:min(420px,100%);background:#2a2350;border:3px solid #ffd23c;padding:22px;display:grid;gap:14px}
+/* phone controls: a thumb pad and a diamond of buttons, sized by --u */
+.touch{position:fixed;inset:0;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.touch #wrap{box-shadow:none}.touch #wrap::after{display:none}
+.touch.port{padding:env(safe-area-inset-top) 0 calc(274px*var(--u) + env(safe-area-inset-bottom))}
+#pad{display:none;position:fixed;inset:0;pointer-events:none;z-index:3;--e:env(safe-area-inset-bottom)}
+.touch #pad{display:block}
+#pad>*{position:absolute}
+#dp{left:calc(12px + env(safe-area-inset-left)*.6);bottom:calc(35px*var(--u) + var(--e));width:calc(160px*var(--u));height:calc(160px*var(--u));border-radius:50%;background:#2e2048;border:2px solid #57407c}
+#dp i{position:absolute;inset:0;display:grid;font:700 calc(24px*var(--u))/1 system-ui;color:#b9a6d8;padding:calc(12px*var(--u))}
+#dp .u{place-content:start center}#dp .d{place-content:end center}#dp .l{place-content:center start}#dp .r{place-content:center end}
+#dp i.p{color:#ffe35a}
+#bt{right:calc(10px + env(safe-area-inset-right)*.6);bottom:calc(18px*var(--u) + var(--e));width:calc(196px*var(--u));height:calc(196px*var(--u))}
+#bt button{position:absolute;width:calc(68px*var(--u));height:calc(68px*var(--u));border:0;border-radius:50%;padding:0;color:#fff;font:800 calc(22px*var(--u))/1 system-ui;box-shadow:0 4px 0 #0006}
+#bt small{display:block;font:600 calc(12px*var(--u))/1.2 system-ui}
+#bt button.p{filter:brightness(1.5);transform:translateY(3px)}
+#sys{left:50%;transform:translateX(-50%);bottom:calc(226px*var(--u) + var(--e))}
+#sys button{min-width:84px;height:40px;border:0;border-radius:20px;padding:0 16px;background:#4a3f78;color:#fff;font:700 14px system-ui}
+.land #dp,.land #bt{opacity:.72}.land #sys{left:auto;transform:none;bottom:auto;top:8px;right:calc(8px + env(safe-area-inset-right)*.6)}.land #sys button{min-width:0;opacity:.8}
+#net{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#120c1cd8;padding:16px;overflow:auto;font:500 16px/1.45 system-ui,sans-serif;z-index:5;touch-action:auto}
+#net[hidden]{display:none}#net form{margin:auto;width:min(420px,100%);background:#2a2350;border:3px solid #ffd23c;padding:22px;display:grid;gap:14px}
 #net h2{margin:0;font-size:24px;line-height:1.1;color:#ffe35a}#net p{margin:0}#net button,#net input{font:700 16px system-ui,sans-serif;min-height:46px;border:0;border-radius:6px;padding:0 14px}
 #net button{background:#b3402e;color:#fff;cursor:pointer}#net button.q{background:#4a3f78}#net input{width:100%;text-transform:uppercase;letter-spacing:.15em;background:#f4ead0;color:#2a1c34;user-select:text;-webkit-user-select:text}
 #net :focus-visible{outline:3px solid #8ff0dc}#net .row{display:grid;grid-template-columns:1fr auto;gap:8px}#ncode{font:800 40px/1 ui-monospace,monospace;letter-spacing:.15em;color:#8ff0dc}#ncode:empty,#nst:empty,#ncopy[hidden]{display:none}
@@ -29,9 +41,9 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 <button type="button" id="nmake">Make a room</button><div class="row"><input id="nin" maxlength="5" placeholder="Code" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Join</button></div>
 <div id="ncode"></div><button type="button" class="q" id="ncopy" hidden>Copy invite link</button><p id="nst" role="status"></p><button type="button" class="q" id="nx">Back to the game</button></form></div>
 <div id="pad">
-<div id="dp"><i></i><button data-k="u" aria-label="Up">▲</button><i></i><button data-k="l" aria-label="Left">◀</button><button data-k="d" aria-label="Down">▼</button><button data-k="r" aria-label="Right">▶</button></div>
-<div id="sys"><button data-k="start">Start</button></div>
-<div id="bt"><button data-k="a" style="background:#1f7a8c">A jab</button><button data-k="s" style="background:#b3402e">S heavy</button><button data-k="k" style="background:#5b8c2a">D kick</button><button data-k="f" style="background:#c47a12">F special</button></div>
+<div id="dp"><i class="u">▲</i><i class="d">▼</i><i class="l">◀</i><i class="r">▶</i></div>
+<div id="sys"><button tabindex="-1">Back</button></div>
+<div id="bt"><button tabindex="-1" data-k="s" style="background:#b3402e;left:32.7%;top:0">S<small>heavy</small></button><button tabindex="-1" data-k="a" style="background:#1f7a8c;left:0;top:32.7%">A<small>jab</small></button><button tabindex="-1" data-k="f" style="background:#b06a08;right:0;top:32.7%">F<small>special</small></button><button tabindex="-1" data-k="k" style="background:#4c7a22;left:32.7%;bottom:0">D<small>kick</small></button></div>
 </div>
 <script>
 "use strict";
@@ -50,7 +62,8 @@ function ramp(h,skin){const k=h+(ALT&&!skin?1:0);if(rcache[k])return rcache[k];l
 /* ============ bitmap font (5x7) ============ */
 const FD={'!':'00005F0000',"'":'0000070000','(':'001C224100',')':'0041221C00','+':'08083E0808',',':'0000503000','-':'0808080808','.':'0000606000','/':'2010080402',':':'0000360000',';':'0000563600','?':'0201510906','<':'0814224100','>':'0041221408','%':'2313086462','&':'3649552250','*':'14083E0814','=':'1414141414',0:'3E5149453E',1:'00427F4000',2:'4261514946',3:'2141454B31',4:'1814127F10',5:'2745454539',6:'3C4A494930',7:'0171090503',8:'3649494936',9:'064949291E',A:'7E1111117E',B:'7F49494936',C:'3E41414122',D:'7F4141221C',E:'7F49494941',F:'7F09090901',G:'3E4149497A',H:'7F0808087F',I:'00417F4100',J:'2040413F01',K:'7F08142241',L:'7F40404040',M:'7F020C027F',N:'7F0408107F',O:'3E4141413E',P:'7F09090906',Q:'3E4151215E',R:'7F09192946',S:'4649494931',T:'01017F0101',U:'3F4040403F',V:'1F2040201F',W:'3F4038403F',X:'6314081463',Y:'0708700807',Z:'6151494543'};
 const tc={};
-function txt(s,x,y,o={}){s=String(s).toUpperCase();const z=o.z||1,c1=o.c||'#ffffff',c2=o.c2||c1,ol=o.o===undefined?'#1a0f26':o.o,key=s+z+c1+c2+ol;let im=tc[key];
+const TW=[['Press Enter','Tap to continue'],['Arrows move   Enter or A select   F fires specials','Tap a mode to start'],['Enter pauses and lists your moves. Q quits, M mutes.','Slide on the thumb pad for diagonal jumps.'],['Enter to continue    D to count faster','Tap to continue'],[/^Enter resume.*/,'Tap the screen to resume    D quits'],['Esc back to it    Q leave the match','Tap the screen to go back    D leaves'],['Esc then Q to leave','Pause, then D to leave'],['A ready    D change    Esc leave','A ready    D change    Back leaves'],['Enter to pick fighters    Esc back','Back to the menu']];
+function txt(s,x,y,o={}){s=String(s);if(TOUCH)for(const[a,b]of TW)s=s.replace(a,b);s=s.toUpperCase();const z=o.z||1,c1=o.c||'#ffffff',c2=o.c2||c1,ol=o.o===undefined?'#1a0f26':o.o,key=s+z+c1+c2+ol;let im=tc[key];
  if(!im){const w=(s.length*6-1)*z+4,h=7*z+4;let q;[im,q]=mk(w,h);const cells=[];
   for(let i=0;i<s.length;i++){const d=FD[s[i]];if(d)for(let c=0;c<5;c++){const b=parseInt(d.substr(c*2,2),16);for(let r=0;r<7;r++)if(b>>r&1)cells.push([2+(i*6+c)*z,2+r*z,r])}}
   if(ol){q.fillStyle=ol;for(const[a,b]of cells)q.fillRect(a-1,b-1,z+2,z+(z>1?4:2))}
@@ -230,14 +243,14 @@ function drawStage(i,cam,t){const s=stage(i);g.drawImage(s.f,-Math.round(cam*.45
 
 /* ============ sound: all synthesised, original tunes ============ */
 let AC=null,mg,muted=false;try{muted=localStorage.kjMute==='1'}catch(e){}
-function audio(){if(AC){if(AC.state==='suspended')AC.resume().catch(()=>{});return}try{AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=muted?0:.5;mg.connect(AC.destination);const n=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AC.nb=n}catch(e){AC=null}}
-function tone(f,d,o={}){if(!AC)return;const t=o.at||AC.currentTime,os=AC.createOscillator(),q=AC.createGain();os.type=o.w||'square';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);q.gain.setValueAtTime(o.v||.12,t);q.gain.exponentialRampToValueAtTime(.001,t+d);os.connect(q).connect(mg);os.start(t);os.stop(t+d)}
-function noise(d,o={}){if(!AC)return;const t=o.at||AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),q=AC.createGain();s.buffer=AC.nb;f.type=o.t||'lowpass';f.frequency.setValueAtTime(o.f||1200,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+d);q.gain.setValueAtTime(o.v||.3,t);q.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(q).connect(mg);s.start(t,Math.random()*.4);s.stop(t+d)}
+function audio(){if(AC){if(AC.state!=='running'&&!document.hidden)AC.resume().catch(()=>{});return}try{AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=muted?0:.5;mg.connect(AC.destination);const n=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AC.nb=n}catch(e){AC=null}}
+function tone(f,d,o={}){if(!AC||AC.state!=='running')return;const t=o.at||AC.currentTime,os=AC.createOscillator(),q=AC.createGain();os.type=o.w||'square';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);q.gain.setValueAtTime(o.v||.12,t);q.gain.exponentialRampToValueAtTime(.001,t+d);os.connect(q).connect(mg);os.start(t);os.stop(t+d)}
+function noise(d,o={}){if(!AC||AC.state!=='running')return;const t=o.at||AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),q=AC.createGain();s.buffer=AC.nb;f.type=o.t||'lowpass';f.frequency.setValueAtTime(o.f||1200,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+d);q.gain.setValueAtTime(o.v||.3,t);q.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(q).connect(mg);s.start(t,Math.random()*.4);s.stop(t+d)}
 const sfx={sw:()=>noise(.09,{t:'bandpass',f:900,to:2600,v:.16}),hit:p=>{noise(.12+p*.1,{f:2600,to:200,v:.5});tone(190-p*50,.14+p*.1,{to:45,w:'triangle',v:.45})},blk:()=>{noise(.07,{t:'highpass',f:1800,v:.2});tone(300,.07,{to:160,v:.1})},sp:()=>{tone(180,.28,{to:760,w:'sawtooth',v:.13});noise(.25,{t:'bandpass',f:500,to:3000,v:.16})},jump:()=>tone(180,.1,{to:320,v:.06}),land:()=>noise(.08,{f:400,v:.25}),mv:()=>tone(620,.05,{v:.07}),ok:()=>{tone(520,.07,{v:.1});tone(1040,.16,{at:AC&&AC.currentTime+.07,v:.1})},ko:()=>{noise(.8,{f:3000,to:80,v:.6});tone(240,.9,{to:36,w:'sawtooth',v:.35})},bell:()=>{for(const f of[880,1320,1760])tone(f,.7,{w:'triangle',v:.12})},tick:()=>tone(980,.04,{v:.06})};
 let mus=null;const SCL=[0,3,5,7,10,12,15,17];
 function music(root,bpmi,seed){const r=sr(seed),pr=pick2([[0,0,5,7],[0,8,5,7],[0,-2,3,5],[0,3,-2,7]],r),ld=[],bs=[];for(let i=0;i<64;i++){ld.push(r()<(i%4===0?.85:i%2===0?.55:.28)?SCL[(3+Math.sin(i*.35+seed)*2.4+r()*2)|0]:null)}for(let i=0;i<16;i++)bs.push(i%4===0?0:r()<.45?(r()<.5?12:7):null);mus={root,sp:.105+.006*(7-bpmi)/2,pr,ld,bs,i:0,nx:AC?AC.currentTime+.1:0}}
 const pick2=(a,r)=>a[r()*a.length|0],hz=n=>440*2**((n-69)/12);
-function musTick(){if(!AC||!mus)return;if(mus.nx<AC.currentTime-.5)mus.nx=AC.currentTime;while(mus.nx<AC.currentTime+.12){const m=mus,b=m.i%16,bar=(m.i/16|0)%4,ro=m.root+m.pr[bar],t=m.nx;if(m.bs[b]!==null)tone(hz(ro-12+m.bs[b]),.16,{w:'triangle',v:.2,at:t});const n=m.ld[(m.i%64)];if(n!==null&&(m.i/64|0)%4!==3)tone(hz(ro+12+n),.17,{v:.045,at:t});if(b%4===0)tone(hz(ro+[0,7,12,7][b/4]),.2,{w:'sawtooth',v:.03,at:t});if(b%8===0)tone(130,.1,{to:42,w:'sine',v:.35,at:t});if(b%8===4)noise(.09,{f:3500,v:.13,at:t});if(b%2===0)noise(.025,{t:'highpass',f:7000,v:.05,at:t});m.i++;m.nx+=m.sp}}
+function musTick(){if(!AC||!mus||AC.state!=='running')return;if(mus.nx<AC.currentTime-.5)mus.nx=AC.currentTime;while(mus.nx<AC.currentTime+.12){const m=mus,b=m.i%16,bar=(m.i/16|0)%4,ro=m.root+m.pr[bar],t=m.nx;if(m.bs[b]!==null)tone(hz(ro-12+m.bs[b]),.16,{w:'triangle',v:.2,at:t});const n=m.ld[(m.i%64)];if(n!==null&&(m.i/64|0)%4!==3)tone(hz(ro+12+n),.17,{v:.045,at:t});if(b%4===0)tone(hz(ro+[0,7,12,7][b/4]),.2,{w:'sawtooth',v:.03,at:t});if(b%8===0)tone(130,.1,{to:42,w:'sine',v:.35,at:t});if(b%8===4)noise(.09,{f:3500,v:.13,at:t});if(b%2===0)noise(.025,{t:'highpass',f:7000,v:.05,at:t});m.i++;m.nx+=m.sp}}
 function mute(){muted=!muted;if(mg)mg.gain.value=muted?0:.5;try{localStorage.kjMute=muted?'1':'0'}catch(e){}}
 
 /* ============ input ============ */
@@ -249,18 +262,40 @@ let two=false,np=0;const isSplit=()=>two&&!np;
 function press(k,p2){audio();if(k==='mute')return mute();const q=p2?K2:K;if(k in q)q[k]=1;(p2?ED2:ED)[k]=1}
 function rel(k,p2){const q=p2?K2:K;if(k in q)q[k]=0}
 const downK={},netbox=document.getElementById('net');
-addEventListener('keydown',e=>{if(!netbox.hidden){if(e.code==='Escape')netClose();return}if(e.ctrlKey||e.metaKey||e.altKey)return;let p2=false,k;if(isSplit()){k=M1[e.code];if(!k&&(k=M2[e.code]))p2=true;if(!k&&!(e.code in M1)&&e.code!=='KeyP')k=MAP[e.code]}else k=MAP[e.code];if(!k)return;e.preventDefault();if(!e.repeat){downK[e.code]=[k,p2];press(k,p2)}});
+addEventListener('keydown',e=>{if(!netbox.hidden){if(e.code==='Escape')netClose();return}if(e.ctrlKey||e.metaKey||e.altKey)return;let p2=false,k;if(isSplit()){k=M1[e.code];if(!k&&(k=M2[e.code]))p2=true;if(!k&&!(e.code in M1)&&e.code!=='KeyP')k=MAP[e.code]}else k=MAP[e.code];if(!k)return;e.preventDefault();if(TOUCH&&e.isTrusted){TOUCH=false;lift();fit()}if(!e.repeat){downK[e.code]=[k,p2];press(k,p2)}});
 addEventListener('keyup',e=>{const d=downK[e.code];if(d){e.preventDefault();delete downK[e.code];rel(...d)}});
-addEventListener('blur',()=>{for(const k in K)K[k]=K2[k]=0;if(scr==='fight'&&!paused&&M&&!M.demo&&!M.net)paused=true});
+addEventListener('blur',()=>{lift();for(const k in K)K[k]=K2[k]=0;if(scr==='fight'&&!paused&&M&&!M.demo&&!M.net)paused=true});
 // gamepads: one pad plays as player 2 in two-player mode, two pads take both sides
 const gst=[];function pads(){let l=[];try{l=[...navigator.getGamepads()].filter(p=>p&&p.connected)}catch(e){}np=l.length;l.slice(0,2).forEach((p,i)=>{const p2=two&&(np>1?i===1:true),b=n=>!!(p.buttons[n]&&p.buttons[n].pressed),x=p.axes[0]||0,y=p.axes[1]||0,n={u:b(12)||y<-.55,d:b(13)||y>.55,l:b(14)||x<-.45,r:b(15)||x>.45,a:b(2),s:b(3),k:b(0),f:b(1)||b(5)||b(7),start:b(9)},o=gst[i]||{};for(const k in n)if(n[k]!==!!o[k])n[k]?press(k,p2&&k!=='start'):rel(k,p2);gst[i]=n})}
-const pad=document.getElementById('pad');if(matchMedia('(pointer:coarse)').matches)pad.classList.add('on');
-addEventListener('touchstart',()=>{if(!pad.classList.contains('on')){pad.classList.add('on');fit()}},{passive:true});
-pad.addEventListener('contextmenu',e=>e.preventDefault());
-const held={};function padAt(e,down){const id=e.pointerId;let b=null;if(down){const el=document.elementFromPoint(e.clientX,e.clientY);b=el&&el.closest?el.closest('#pad button'):null}const o=held[id];if(o===b)return;if(o){o.classList.remove('p');rel(o.dataset.k)}if(b){b.classList.add('p');press(b.dataset.k);held[id]=b}else delete held[id]}
-pad.addEventListener('pointerdown',e=>{e.preventDefault();if(e.target.hasPointerCapture&&e.target.hasPointerCapture(e.pointerId))e.target.releasePointerCapture(e.pointerId);padAt(e,1)});addEventListener('pointermove',e=>{if(held[e.pointerId])padAt(e,1)});for(const n of['pointerup','pointercancel'])addEventListener(n,e=>padAt(e,0));
-let hot=[];cv.addEventListener('pointerdown',e=>{audio();cv.focus();const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;for(const h of hot)if(x>=h[0]&&y>=h[1]&&x<h[0]+h[2]&&y<h[1]+h[3])return h[4]();if(!hot.length)ED.start=1});
-function fit(){const ph=pad.classList.contains('on')?pad.offsetHeight:0,z=Math.min(innerWidth/W,(innerHeight-ph-(ph?0:16))/H),k=z>=2?Math.floor(z*2)/2:z;cv.style.width=W*k+'px';cv.style.height=H*k+'px'}
+/* phone controls. Every finger is tracked by position, so sliding, diagonals and two thumbs at once all work. */
+const byId=i=>document.getElementById(i),dpEl=byId('dp'),sysEl=byId('sys').firstElementChild,btEls=[...document.querySelectorAll('#bt button')],arrows=[...dpEl.children];
+let TOUCH=matchMedia('(hover:none) and (pointer:coarse)').matches;
+const fing=new Map(),tdown=new Set(),mid=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width/2]};
+function btnAt(x,y){let best=null,bd=1.45;for(const el of btEls){const[a,b,r]=mid(el),d=Math.hypot(x-a,y-b)/r;if(d<bd){bd=d;best=el}}return best}
+function touchKeys(){const want=new Set();for(const p of fing.values()){if(p.z==='dp'){const[a,b,r]=mid(dpEl),x=p.x-a,y=p.y-b,d=Math.hypot(x,y);if(d<r*.2)continue;const c=x/d,v=y/d;
+   if(scr!=='fight')want.add(Math.abs(c)>Math.abs(v)?c>0?'r':'l':v>0?'d':'u');
+   else{if(Math.abs(c)>.4)want.add(c>0?'r':'l');if(v>.42)want.add('d');if(v<-.5)want.add('u')}}
+  else{const el=btnAt(p.x,p.y);if(el)want.add(el.dataset.k)}}
+ for(const k of[...tdown])if(!want.has(k)){tdown.delete(k);rel(k)}for(const k of want)if(!tdown.has(k)){tdown.add(k);press(k)}
+ for(const el of arrows)el.classList.toggle('p',want.has(el.className[0]));for(const el of btEls)el.classList.toggle('p',want.has(el.dataset.k))}
+function lift(){fing.clear();touchKeys()}
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!netbox.hidden)return;if(!TOUCH){TOUCH=true;fit();return}
+ const x=e.clientX,y=e.clientY,s=sysEl.getBoundingClientRect();let z='';if(x>s.left-10&&x<s.right+10&&y>s.top-10&&y<s.bottom+10)z='sys';else if(btnAt(x,y))z='bt';else{const[a,b,r]=mid(dpEl);if(Math.hypot(x-a,y-b)<r*1.4)z='dp'}
+ if(!z)return;e.preventDefault();e.stopPropagation();if(z==='sys')return press('pause');fing.set(e.pointerId,{z,x,y});touchKeys()},true);
+addEventListener('pointermove',e=>{const p=fing.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY;touchKeys()}});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(fing.delete(e.pointerId))touchKeys()});
+addEventListener('touchstart',e=>{if(netbox.hidden)e.preventDefault()},{passive:false});
+addEventListener('gesturestart',e=>e.preventDefault());addEventListener('contextmenu',e=>{if(TOUCH)e.preventDefault()});
+// iPhones only allow sound once a finger lifts, and suspend it after a call or a lock
+for(const n of['touchend','pointerup','click'])addEventListener(n,()=>audio());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){lift();for(const k in K)K[k]=K2[k]=0;if(scr==='fight'&&M&&!M.demo&&!M.net)paused=true;if(AC)AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});
+let hot=[];cv.addEventListener('pointerdown',e=>{audio();cv.focus();const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;for(const h of hot)if(x>=h[0]&&y>=h[1]&&x<h[0]+h[2]&&y<h[1]+h[3])return h[4]();if(scr==='fight'&&!M.demo&&!paused&&!N.menu)return;if(!hot.length)ED.start=1});
+function fit(){const w=innerWidth,h=innerHeight,land=TOUCH&&w>h,c=document.body.classList;c.toggle('touch',TOUCH);c.toggle('land',land);c.toggle('port',TOUCH&&!land);
+ let k;if(TOUCH){const u=land?clamp(h/350,.8,1.15):clamp(Math.min(w/390,h/600),.78,1.3);document.body.style.setProperty('--u',u);const cs=getComputedStyle(document.body),z=Math.min(w/W,land?h/H:(h-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom))/H),d=devicePixelRatio||1,q=Math.floor(z*d)/d;k=q/z>.95?q:z}
+ else{const z=Math.min(w/W,(h-16)/H);k=z>=2?Math.floor(z*2)/2:z}
+ cv.style.width=W*k+'px';cv.style.height=H*k+'px'}
+// iPhone reports the new size late after a turn, so measure again
+const refit=()=>{lift();fit();for(const t of[120,350,800])setTimeout(fit,t)};addEventListener('orientationchange',refit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 addEventListener('resize',fit);
 
 /* ============ fight engine ============ */
@@ -314,7 +349,7 @@ function step(f){const o=foe(f),i=f.inp,go=M.ph==='go';f.t++;if(f.flash)f.flash-
   if(i.d){to(f,'crouch',.4);break}
   if(i.l||i.r){const s=i.r?1:-1,fw=s===f.dir;const thr=!fw&&(o.st==='atk'||o.st==='spec')&&Math.abs(o.x-f.x)<76;if(thr){to(f,'block',.35);f.vx=s*.3;break}f.vx=s*f.c.sp*(fw?1:.8);f.walk+=(fw?1:-1)*f.c.sp*.085;const w=f.walk,p=PO.idle.slice(),a=Math.sin(w),b=Math.cos(w);p[10]=a*17;p[11]=3+Math.max(0,b)*8;p[12]=-a*17;p[13]=3+Math.max(0,-b)*8;p[1]-=Math.abs(a)*2;p[6]+=b*2;p[8]-=b*2;to(f,p,.5);break}
   {const p=PO.idle.slice(),b=Math.sin(T*.11+f.side*2)*1.4;p[1]+=b-1;p[3]+=b*1.5;p[5]+=b*1.6;p[7]+=b*2;p[9]+=b*2;to(f,p,.28)}break;
- case'pre':to(f,'pre',.6);if(f.t>=4){f.st='jump';f.t=0;f.vy=f.c.jp;f.vx=f.jx*(f.c.sp*1.15+.9);f.y=.1;sfx.jump()}break;
+ case'pre':to(f,'pre',.6);if(!f.jx)f.jx=i.r?1:i.l?-1:0;if(f.t>=4){f.st='jump';f.t=0;f.vy=f.c.jp;f.vx=f.jx*(f.c.sp*1.15+.9);f.y=.1;sfx.jump()}break;
  case'jump':to(f,f.vy>1?'jup':'jdn',.25);if(go)attack(f);break;
  case'atk':{const e=m.su+m.act;if(f.t<=m.su)to(f,m.p[0],.6);else if(f.t<=e)to(f,m.p[1],.85);else to(f,f.y>0?'jdn':m.key[0]==='c'?'crouch':'idle',f.t<e+5?.06:.25);
   if(f.t>m.su&&f.t<=e&&!f.hitd){const b=abox(f,m.box),h=hurt(o);if(ov(b,h)){const r=strike(f,o,m,(Math.max(b[0],h[0])+Math.min(b[1],h[1]))/2,(Math.max(b[2],h[2])+Math.min(b[3],h[3]))/2);if(r)f.hitd=r}}
@@ -369,10 +404,9 @@ function ai(f){const o=foe(f),A=f.ai,i={},pr={},d=Math.abs(o.x-f.x),fw=o.x>f.x?'
 
 const rd=(k,e)=>[{l:k.l&&!k.r,r:k.r&&!k.l,u:k.u&&!k.d,d:k.d},{a:e.a,s:e.s,k:e.k,f:e.f,u:0}];
 const feed=(f,q)=>{f.inp=q[0];f.pr=q[1]};
-function fightUpd(){const m=M;if(m.net)return netUpd();if(ED.pause||ED.start&&!m.demo&&m.ph!=='over'){paused=!paused;ED.start=ED.pause=0;sfx.mv();return}
- if(paused){if(ED.quit||ED.k&&!m.two){mus=null;go('title')}return}
- if(m.demo&&(ED.start||ED.a)){mus=null;ED.a=ED.start=0;return go('title')}
- if(!m.f[0].cpu)feed(m.f[0],rd(K,ED));if(!m.f[1].cpu)feed(m.f[1],rd(K2,ED2));sim()}
+function fightUpd(){const m=M;if(m.net)return netUpd();if(m.demo&&(ED.start||ED.a||ED.pause)){mus=null;return go('title')}if(ED.pause||ED.start&&!m.demo&&m.ph!=='over'){paused=!paused;ED.start=ED.pause=0;sfx.mv();return}
+ if(paused){if(ED.quit||ED.k&&TOUCH){mus=null;go('title')}return}
+  if(!m.f[0].cpu)feed(m.f[0],rd(K,ED));if(!m.f[1].cpu)feed(m.f[1],rd(K2,ED2));sim()}
 // one step of the match. Online play runs this on both computers with the same inputs, so nothing here that affects the result may use chance or the clock.
 function sim(){const m=M;m.tk++;
  cheer=Math.max(m.ph==='ko'?.8:0,cheer*.985);if(shake>0)shake--;
@@ -427,7 +461,7 @@ function moves(f,y){[['A','Jab'],['S','Heavy punch'],['D','Kick'],['F',f.f.nm],[
 /* ============ screens and arcade ladder ============ */
 const N={on:0,me:0,wait:0,menu:0};let best=0;try{best=+(localStorage.kjBest||0)||0}catch(e){}
 let sel=0,vsel=1,mode='arcade',ph=0,mi=0,lad=[],li=0,st=0,res=null,idle=0,cont=9;const seen={};
-function go(s){if(s==='title')two=false;N.menu=0;scr=s;st=0;idle=0;hot=[];paused=false}
+function go(s){if(s==='title')two=false;N.menu=0;scr=s;st=0;idle=0;hot=[];paused=false;sysEl.textContent=s==='fight'?'Pause':'Back';sysEl.style.visibility=['title','vs','quote','cont','end'].includes(s)?'hidden':''}
 function saveBest(){if(M&&!M.two&&M.score>best){best=M.score;try{localStorage.kjBest=best}catch(e){}}}
 function matchEnd(w){saveBest();res={won:w===M.f[0],w:w.id,l:foe(w).id,score:M.score};mus=null;if(M.demo)return go('title');go('quote')}
 function nextFight(){go('vs');sfx.bell()}
@@ -478,11 +512,11 @@ const PADK=['Stick','X','Y','A','B'],lay=i=>np>1||np&&i?PADK:np?['Arrows','A','S
 function keys2(y){for(let i=0;i<2;i++){const x=i?206:58,L=lay(i);txt(pn(i),x,y,{c:i?'#9fdcff':'#ffd28a'});['Move','Jab','Heavy','Kick','Special'].forEach((q,k)=>{txt(L[k],x,y+16+k*14,{c:'#8ff0dc'});txt(q,x+54,y+16+k*14)})}}
 function toPick(){rdy=0;go('pick2');if(N.on)send({t:'cur',v:sl[N.me],l:0})}
 function startTwo(stg){vstg=stg;sel=sl[0];vsel=sl[1];lk=[0,0];nextFight()}
-U.keys2=()=>{if(ED.pause||ED.quit){sfx.mv();return go('title')}if(st>5&&(OK()||ED2.a)){sfx.ok();toPick()}};
+U.keys2=()=>{if(ED.pause||ED.quit){sfx.mv();return go('title')}if(st>5&&(OK()||ED2.a)){if(TOUCH&&np<2)return go('title');sfx.ok();toPick()}};
 DR.keys2=()=>{bg('#1d3a4a','#24475a');txt('Two players',193,10,{al:'c',z:3,c:'#fff',c2:'#ffd28a'});for(let i=0;i<2;i++){const x=i?204:14;rect(g,'#120c1cc0',x,44,166,122);const L=lay(i);txt(pn(i),x+83,51,{al:'c',z:2,c:i?'#9fdcff':'#ffd28a'});
  if(L[0]==='WASD'){key('W',x+34,78);['A','S','D'].forEach((k,j)=>key(k,x+14+j*20,98))}else if(L[0]==='Arrows'){key('UP',x+30,78,20);['LT','DN','RT'].forEach((k,j)=>key(k,x+6+j*24,98,21))}else txt('Stick or pad',x+6,94);
  const c=['#8fe0ea','#ff9a80','#b4dc78','#ffd070'];['Jab','Heavy','Kick','Special'].forEach((q,k)=>{key(L[k+1],x+86,72+k*22,17,c[k]);txt(q,x+109,77+k*22)})}
- txt(np?'Gamepad found':'Plug in a gamepad for more elbow room',193,176,{al:'c',c:'#8ff0dc'});txt('Specials: tap, or hold down and tap',193,190,{al:'c'});txt('Enter to pick fighters    Esc back',193,207,{al:'c',c:'#ffe08a'})};
+ txt(TOUCH&&np<2?'On a phone, choose Play online instead':np?'Gamepad found':'Plug in a gamepad for more elbow room',193,176,{al:'c',c:'#8ff0dc'});txt('Specials: tap, or hold down and tap',193,190,{al:'c'});txt('Enter to pick fighters    Esc back',193,207,{al:'c',c:'#ffe08a'})};
 U.pick2=()=>{if(ED.pause||ED.quit){sfx.mv();return N.on?netLeave():go('title')}
  for(let p=0;p<2;p++){if(N.on&&p!==N.me)continue;const e=N.on||!p?ED:ED2,b=sl[p]+'/'+lk[p];if(!lk[p]){if(e.l||e.r)sl[p]=(sl[p]/3|0)*3+(sl[p]%3+(e.r?1:2))%3;if(e.u||e.d)sl[p]=(sl[p]+3)%6;if(e.a||e.start&&st>5)lk[p]=1}else if(e.k)lk[p]=0;if(b!==sl[p]+'/'+lk[p]){lk[p]?sfx.ok():sfx.mv();if(N.on)send({t:'cur',v:sl[p],l:lk[p]})}}
  if(N.on&&st%60===1)send({t:'ping',at:performance.now()});
@@ -494,11 +528,11 @@ DR.pick2=()=>{bg('#3a1f5e','#44266a');txt(N.on?'Online match':'Pick your fighter
  const L=N.on?PADK&&['','A','S','D']:lay(0),L2=lay(1);txt(N.on?'A ready    D change    Esc leave':'Jab ('+L[1]+' or '+L2[1]+') is ready    Kick ('+L[3]+' or '+L2[3]+') undoes it',193,211,{al:'c',c:'#ffe08a'})};
 
 /* Online: a direct browser-to-browser link (WebRTC through PeerJS). Only button presses travel; both sides run the same match in step. */
-const $=i=>document.getElementById(i),NB=['u','d','l','r','a','s','k','f'],PRE='knucklejunction-v1-';
+const $=i=>document.getElementById(i),NB=['u','d','l','r','a','s','k','f'],PRE='knucklejunction-v2-';
 function send(o){try{N.conn&&N.conn.open&&N.conn.send(o)}catch(e){}}
 function netReset(d){N.d=d;N.n=0;N.sent=0;N.pr=0;N.wait=0;N.loc=[];N.rem={};for(let i=0;i<d;i++)N.loc[i]=N.rem[i]=0}
 function unpack(b){const v={};NB.forEach((k,i)=>v[k]=b>>i&1);return rd(v,v)}
-function netUpd(){if(ED.pause||ED.start)N.menu=!N.menu;if(N.menu&&ED.quit)return netLeave();
+function netUpd(){if(ED.pause||ED.start)N.menu=!N.menu;if(N.menu&&(ED.quit||ED.k&&TOUCH))return netLeave();
  if(!N.menu)NB.forEach((k,i)=>{if(i>3&&ED[k])N.pr|=1<<i});
  if(N.sent===N.n){let b=N.pr;if(!N.menu)for(let i=0;i<4;i++)if(K[NB[i]])b|=1<<i;N.pr=0;N.loc[N.n+N.d]=b;send({t:'i',n:N.n+N.d,b});N.sent++}
  const r=N.rem[N.n];if(r===undefined){N.wait++;return}N.wait=0;const l=N.loc[N.n];delete N.rem[N.n];delete N.loc[N.n];N.n++;
@@ -529,8 +563,9 @@ addEventListener('hashchange',invited);invited();
 
 /* ============ main loop ============ */
 function tick(){pads();T++;st++;musTick();U[scr]();for(const k in ED)ED[k]=0;for(const k in ED2)ED2[k]=0}
-function draw(){(DR[scr])();if(scr==='title'&&!document.hasFocus()&&T>>5&1){rect(g,'#b3402e',96,197,194,13);txt('Click the screen, then use keys',193,200,{al:'c'})}}
-let last=performance.now(),acc=0;
-function loop(n){requestAnimationFrame(loop);acc+=Math.min(80,n-last);last=n;let d=0;while(acc>=16.66){tick();acc-=16.667;d=1}if(d)draw()}
-fit();cv.focus();if(!window.KJTEST)requestAnimationFrame(loop);
+function draw(){(DR[scr])();if(scr==='title'&&!TOUCH&&!document.hasFocus()&&T>>5&1){rect(g,'#b3402e',96,197,194,13);txt('Click the screen, then use keys',193,200,{al:'c'})}}
+const TK=1000/60;let last=performance.now(),acc=0,shown=0;
+// snap frame times to the screen's 60/120 Hz beat: phones round their clocks, which made motion stutter
+function loop(n){requestAnimationFrame(loop);let dt=clamp(n-last,0,80);last=n;const q=Math.round(dt/(TK/2))*TK/2;if(Math.abs(dt-q)<1.2)dt=q;acc+=dt;let d=0;while(acc>=TK-.01){tick();acc-=TK;d=1}if(acc<0)acc=0;if(d&&(scr!=='title'||T-shown>=3)){shown=T;draw()}}
+go('title');fit();cv.focus();if(!window.KJTEST)requestAnimationFrame(loop);
 </script></body></html>
