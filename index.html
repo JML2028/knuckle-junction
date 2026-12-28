@@ -73,7 +73,10 @@ function txt(s,x,y,o={}){s=String(s);if(TOUCH)for(const[a,b]of TW)s=s.replace(a,
 function wrap(s,n){const out=[];let l='';for(const w of s.split(' ')){if((l+' '+w).trim().length>n){out.push(l);l=w}else l=(l+' '+w).trim()}out.push(l);return out}
 
 /* ============ sprite rasteriser: draws shaded, outlined parts to pixels ============ */
-const PW=250,PH=170;const[pc,pg]=mk(PW,PH);const pid=pg.createImageData(PW,PH),pb=new Uint32Array(pid.data.buffer);
+const PW=250,PH=170;let pc,pg,figN=0;const slots={};
+// Every figure on screen has its own image. iPhones may draw a frame late, so sharing one image made both fighters show whichever was painted last.
+function slot(k){const q=slots[k]||(slots[k]=mk(PW,PH));pc=q[0];pg=q[1]}
+slot('p0');const pid=pg.createImageData(PW,PH),pb=new Uint32Array(pid.data.buffer);
 const INK=u32(28,14,34);let OX=125,OY=158,S=1,DIR=1,G=[];
 const tx=x=>OX+x*DIR*S,ty=y=>OY-y*S;
 const C=(r,a,b,ra,c,d,rb,m)=>G.push({t:0,r,a:tx(a),b:ty(b),ra:ra*S,c:tx(c===undefined?a:c),d:ty(d===undefined?b:d),rb:(rb===undefined?ra:rb)*S,m});
@@ -152,7 +155,7 @@ const F=[
 
 function ik(a,b,c,d,l1,l2,bend){const dx=c-a,dy=d-b,D=Math.hypot(dx,dy)||.01;const k=Math.max(1,D/(l1+l2-.1));l1*=k;l2*=k;const A=(l1*l1-l2*l2+D*D)/(2*D),h=Math.sqrt(Math.max(0,l1*l1-A*A));return[a+dx*A/D-dy/D*h*bend,b+dy*A/D+dx/D*h*bend]}
 /* draw one fighter pose into the sprite buffer */
-function paint(id,p,t,o={}){const c=F[id];pb.fill(0);S=c.s*(o.z||1);DIR=o.dir||1;OX=o.ox===undefined?125:o.ox;OY=o.oy===undefined?158:o.oy;ALT=!!o.alt;
+function paint(id,p,t,o={}){slot(o.slot);const c=F[id];pb.fill(0);S=c.s*(o.z||1);DIR=o.dir||1;OX=o.ox===undefined?125:o.ox;OY=o.oy===undefined?158:o.oy;ALT=!!o.alt;
  const[hx,hy,cx,cy,ex,ey,fx,fy,bx,by,px,py,qx,qy]=p,R=ramp,sk=R(c.sk,1),top=R(c.top),pan=R(c.pan),boot=R(c.boot),glv=c.glv===c.sk?sk:R(c.glv);
  const ax=cx-hx,ay=cy-hy,al=Math.hypot(ax,ay)||1,vx=ax/al,vy=ay/al;const B=(u,v)=>[hx+vx*v+vy*u,hy+vy*v-vx*u];// torso space
  const ha=Math.atan2(ex-cx-4,ey-cy)*.85,cs=Math.cos(ha),sn=Math.sin(ha),HH=(u,v)=>[ex+u*cs+v*sn,ey-u*sn+v*cs];// head space
@@ -194,7 +197,7 @@ function paint(id,p,t,o={}){const c=F[id];pb.fill(0);S=c.s*(o.z||1);DIR=o.dir||1
  arm(fx,fy,-3,top);
  if(o.flash)for(let i=0;i<pb.length;i++)if(pb[i])pb[i]=pb[i]===INK?INK:WHT;
  pg.putImageData(pid,0,0);ALT=false}
-const portC={};function portrait(id,alt,face){const k=id+'_'+alt+face;if(portC[k])return portC[k];const p=PO.idle;const z=1.55;paint(id,p,0,{z,alt,face,ox:70-p[4]*F[id].s*z,oy:70+p[5]*F[id].s*z});const[c,x]=mk(56,56);x.drawImage(pc,-42,-44);return portC[k]=c}
+const portC={};function portrait(id,alt,face){const k=id+'_'+alt+face;if(portC[k])return portC[k];const p=PO.idle;const z=1.55;paint(id,p,0,{slot:'portrait'+k,z,alt,face,ox:70-p[4]*F[id].s*z,oy:70+p[5]*F[id].s*z});const[c,x]=mk(56,56);x.drawImage(pc,-42,-44);return portC[k]=c}
 
 /* ============ stages ============ */
 const rect=(x,c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};
@@ -429,7 +432,7 @@ function sim(){const m=M;m.tk++;
 function bar(x,f,right){const w=140,v=f.hp/1000*w,s=f.shp/1000*w;rect(g,'#1a0f26',x-3,13,w+6,13);rect(g,'#f4ead0',x-2,14,w+4,11);rect(g,'#3a1230',x,16,w,7);const X=q=>right?x:x+w-q;rect(g,'#ff5a3c',X(s),16,s,7);const c=f.hp>250?['#38c6b4','#8ff0dc']:T>>3&1?['#f0b429','#fff0a0']:['#e0457b','#ffb0c8'];rect(g,c[0],X(v),16,v,7);rect(g,c[1],X(v),16,v,2);
  txt(f.c.n,right?x+w:x,29,{al:right?'r':'l',c:'#fff',c2:'#ffd28a'});for(let i=0;i<2;i++)rect(g,'#1a0f26',right?x+4+i*10:x+w-12-i*10,28,8,8),rect(g,i<f.wins?'#ffd23c':'#5a4a68',right?x+5+i*10:x+w-11-i*10,29,6,6)}
 function drawF(f){const jit=M.stop&&(f.st==='hit'||f.st==='fall')?(T&1?2:-2):0;let dir=f.dir;const spin=f.st==='spec'&&f.mv.k==='spin'&&f.t>f.mv.su&&f.t<=f.mv.su+f.mv.act;if(spin&&(f.t>>2)&1)dir=-dir;
- paint(f.id,f.disp,T,{dir,alt:f.alt,flash:f.flash>1,vy:f.vy,face:['hit','fall','down','thrown'].includes(f.st)?'hurt':f.st==='win'?'win':''});
+ paint(f.id,f.disp,T,{slot:'p'+f.side,dir,alt:f.alt,flash:f.flash>1,vy:f.vy,face:['hit','fall','down','thrown'].includes(f.st)?'hurt':f.st==='win'?'win':''});
  g.drawImage(pc,Math.round(f.x-M.cam)-125+jit,Math.round(FLOOR-f.y)-158);
  if(f.st==='spec'){const m=f.mv,X=f.x-M.cam,on=f.t>m.su&&f.t<=m.su+(m.act||0);
   if(m.k==='col'&&on){const h=Math.min(96,(f.t-m.su)*20)*(f.t>m.su+12?.6:1);for(let i=0;i<9;i++){const x=X+f.dir*(14+i*5),q=h*(.55+.45*Math.sin(i*.4+.3))+Math.sin(T*.9+i)*4;rect(g,'#1f6f9c',x-3,FLOOR-q,6,q);rect(g,'#5cc0dc',x-2,FLOOR-q,3,q*.8);rect(g,'#f0fbff',x-3,FLOOR-q-3,6,4)}}
@@ -479,13 +482,13 @@ cont(){if(OK()&&st>10){sfx.ok();res={score:0};return nextFight()}if(ED.k)st+=60-
 end(){if(!mus&&AC)music(48,2,211);if(st>60&&OK()){mus=null;go('title')}}};
 function choose(){sfx.ok();if(mode==='vs'&&!ph){ph=1;return}if(mode==='arcade'){lad=[0,1,2,3,4,5].filter(i=>i!==sel).sort(()=>Math.random()-.5);lad.push(sel);li=0}mus=null;nextFight()}
 const bg=(a,b,v=1)=>{rect(g,a,0,0,W,H);g.fillStyle=b;for(let i=-12;i<30;i++){const x=i*32+(T*v*.4)%32;g.beginPath();g.moveTo(x,0);g.lineTo(x+14,0);g.lineTo(x-90,H);g.lineTo(x-104,H);g.fill()}};
-const fig=(id,x,y,p,o)=>{paint(id,p,T,o);g.drawImage(pc,Math.round(x)-125,Math.round(y)-158)};
+const fig=(id,x,y,p,o)=>{paint(id,p,T,{...o,slot:'fig'+figN++});g.drawImage(pc,Math.round(x)-125,Math.round(y)-158)};
 const breathe=(k)=>{const p=PO.idle.slice(),b=Math.sin(((T/4|0)*4)*.11+k)*1.4;p[3]+=b;p[5]+=b;p[7]+=b*2;p[9]+=b*2;return p};
 const DR={
 title(){drawStage(2,96,T);g.fillStyle='#120c1c70';g.fillRect(0,0,W,H);const L=[1,3,0],R=[2,4,5];L.forEach((id,i)=>fig(id,28+i*36,206+i*7,breathe(i),{}));R.forEach((id,i)=>fig(id,356-i*36,206+i*7,breathe(i+3),{dir:-1}));
  txt('Knuckle',193,10,{al:'c',z:6,c:'#ffe35a',c2:'#ff7a2c',o:'#3a0f2c'});txt('Junction',193,60,{al:'c',z:4,c:'#b8f6ea',c2:'#2aa8a0',o:'#0f2c3a'});
  rect(g,'#120c1cd8',128,98,130,97);hot=[];items().forEach((s,i)=>{const y=103+i*13;if(i===mi)rect(g,'#b3402e',130,y-3,126,13);txt(s,193,y,{al:'c',c:i===mi?'#fff6b0':'#fff'});hot.push([128,y-3,130,13,()=>{mi=i;menuDo(i)}])});
- rect(g,'#120c1cd8',0,211,W,13);txt('Arrows move   Enter or A select   F fires specials',193,214,{al:'c',c:'#ffe08a'})},
+ txt('v1.3',380,3,{al:'r',c:'#b9a6d8'});rect(g,'#120c1cd8',0,211,W,13);txt('Arrows move   Enter or A select   F fires specials',193,214,{al:'c',c:'#ffe08a'})},
 how(){bg('#1d3a4a','#24475a');txt('How to play',193,8,{al:'c',z:2,c:'#fff',c2:'#ffd28a'});
  
  key('UP',42,36,25);key('LT',14,56,25);key('DN',42,56,25);key('RT',70,56,25);'ASDF'.split('').forEach((k,i)=>key(k,14+i*21,86,17,['#8fe0ea','#ff9a80','#b4dc78','#ffd070'][i]));
@@ -563,7 +566,7 @@ addEventListener('hashchange',invited);invited();
 
 /* ============ main loop ============ */
 function tick(){pads();T++;st++;musTick();U[scr]();for(const k in ED)ED[k]=0;for(const k in ED2)ED2[k]=0}
-function draw(){(DR[scr])();if(scr==='title'&&!TOUCH&&!document.hasFocus()&&T>>5&1){rect(g,'#b3402e',96,197,194,13);txt('Click the screen, then use keys',193,200,{al:'c'})}}
+function draw(){figN=0;(DR[scr])();if(scr==='title'&&!TOUCH&&!document.hasFocus()&&T>>5&1){rect(g,'#b3402e',96,197,194,13);txt('Click the screen, then use keys',193,200,{al:'c'})}}
 const TK=1000/60;let last=performance.now(),acc=0,shown=0;
 // snap frame times to the screen's 60/120 Hz beat: phones round their clocks, which made motion stutter
 function loop(n){requestAnimationFrame(loop);let dt=clamp(n-last,0,80);last=n;const q=Math.round(dt/(TK/2))*TK/2;if(Math.abs(dt-q)<1.2)dt=q;acc+=dt;let d=0;while(acc>=TK-.01){tick();acc-=TK;d=1}if(acc<0)acc=0;if(d&&(scr!=='title'||T-shown>=3)){shown=T;draw()}}
